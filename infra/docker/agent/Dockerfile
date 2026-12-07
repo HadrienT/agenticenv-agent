@@ -2,6 +2,10 @@
 # otherwise reinstall each session, and the code MCP servers, which must run next to
 # the copy they read. Build with `just build-agent-image`, then set in
 # configs/openhands.yaml: sandbox.image: agenticenv/agent:latest, sandbox.code_tools: true.
+#
+# The build context is an AgenticEnv checkout, not this repository: the COPY lines
+# below take AgenticEnv's workspace, whose code MCP servers the image installs.
+# Dockerfile.dockerignore, next to this file, applies to that context.
 FROM ghcr.io/openhands/agent-server:1.21.0-python@sha256:9853a9eb75dfe42837b64d3b61a05f3c1f25549ecde39a89f703dbf92c87dca9
 
 USER root

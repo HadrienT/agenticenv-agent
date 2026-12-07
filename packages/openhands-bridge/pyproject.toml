@@ -29,6 +29,4 @@ packages = ["src/openhands_bridge"]
 allow-direct-references = true
 
 [tool.uv.sources]
-agentmem = { workspace = true }
-corelib = { workspace = true }
 openhands-adapter = { workspace = true }

@@ -33,4 +33,3 @@ packages = ["src/openhands_adapter"]
 allow-direct-references = true
 
 [tool.uv.sources]
-corelib = { workspace = true }

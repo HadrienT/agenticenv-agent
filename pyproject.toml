@@ -1,7 +1,7 @@
 [project]
-name = "agenticenv"
+name = "agenticenv-agent"
 version = "0.1.0"
-description = "AgenticEnv workspace root (no importable code; see packages/*)"
+description = "agenticenv-agent workspace root (no importable code; see packages/*)"
 requires-python = ">=3.12"
 
 [tool.uv.workspace]
@@ -11,7 +11,7 @@ members = ["packages/*"]
 line-length = 100
 target-version = "py312"
 src = ["packages"]
-extend-exclude = ["blueprint", "docs", "infra", "configs", "SYNTHESE-PROJET.md"]
+extend-exclude = ["blueprint", "infra", "configs", "benchmarks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
@@ -21,7 +21,7 @@ python_version = "3.12"
 strict = true
 namespace_packages = true
 explicit_package_bases = true
-mypy_path = "packages/corelib/src:packages/cppdev/src:packages/cppdev-mcp/src:packages/codeintel/src:packages/codeintel-mcp/src:packages/kbase/src:packages/kbase-mcp/src:packages/agentmem/src:packages/agentmem-mcp/src:packages/qmharness/src:packages/qmharness-mcp/src:packages/openhands_adapter/src:packages/openhands-bridge/src"
+mypy_path = "packages/openhands_adapter/src:packages/openhands-bridge/src"
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
@@ -35,106 +35,30 @@ markers = [
 ]
 
 [tool.importlinter]
-root_packages = ["corelib", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp", "kbase", "kbase_mcp", "agentmem", "agentmem_mcp", "qmharness", "qmharness_mcp", "openhands_adapter", "openhands_bridge"]
+root_packages = ["corelib", "agentmem", "openhands_adapter", "openhands_bridge"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "D1: corelib depends on no other repo package"
-type = "forbidden"
-source_modules = ["corelib"]
-forbidden_modules = ["quantlab", "kbase", "agentmem", "evalkit", "qmharness"]
-
-[[tool.importlinter.contracts]]
-name = "D2: cppdev depends on corelib only"
-type = "forbidden"
-source_modules = ["cppdev"]
-forbidden_modules = ["quantlab", "kbase", "agentmem", "evalkit", "cppdev_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D3: cppdev carries no business logic"
-type = "forbidden"
-source_modules = ["cppdev"]
-forbidden_modules = ["numpy", "scipy"]
-
-[[tool.importlinter.contracts]]
-name = "D4: cppdev_mcp depends on corelib and cppdev only"
-type = "forbidden"
-source_modules = ["cppdev_mcp"]
-forbidden_modules = ["quantlab", "kbase", "agentmem", "evalkit"]
-
-[[tool.importlinter.contracts]]
-name = "D5: codeintel depends on corelib only"
-type = "forbidden"
-source_modules = ["codeintel"]
-forbidden_modules = ["quantlab", "kbase", "agentmem", "evalkit", "cppdev", "cppdev_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D6: codeintel carries no business logic"
-type = "forbidden"
-source_modules = ["codeintel"]
-forbidden_modules = ["numpy", "scipy"]
-
-[[tool.importlinter.contracts]]
-name = "D7: codeintel_mcp depends on corelib and codeintel only"
-type = "forbidden"
-source_modules = ["codeintel_mcp"]
-forbidden_modules = ["quantlab", "kbase", "agentmem", "evalkit", "cppdev", "cppdev_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D8: kbase depends on corelib only"
-type = "forbidden"
-source_modules = ["kbase"]
-forbidden_modules = ["quantlab", "agentmem", "evalkit", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D9: kbase_mcp depends on corelib and kbase only"
-type = "forbidden"
-source_modules = ["kbase_mcp"]
-forbidden_modules = ["quantlab", "agentmem", "evalkit", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D10: agentmem depends on corelib only"
-type = "forbidden"
-source_modules = ["agentmem"]
-forbidden_modules = ["quantlab", "kbase", "kbase_mcp", "evalkit", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp", "agentmem_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D11: agentmem_mcp depends on corelib and agentmem only"
-type = "forbidden"
-source_modules = ["agentmem_mcp"]
-forbidden_modules = ["quantlab", "kbase", "kbase_mcp", "evalkit", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp", "qmharness", "qmharness_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D12: qmharness depends on corelib only"
-type = "forbidden"
-source_modules = ["qmharness"]
-forbidden_modules = ["quantlab", "kbase", "kbase_mcp", "evalkit", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp", "agentmem", "agentmem_mcp", "qmharness_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D13: qmharness_mcp depends on corelib and qmharness only"
-type = "forbidden"
-source_modules = ["qmharness_mcp"]
-forbidden_modules = ["quantlab", "kbase", "kbase_mcp", "evalkit", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp", "agentmem", "agentmem_mcp"]
-
-[[tool.importlinter.contracts]]
-name = "D14: openhands_adapter depends on corelib only (openhands.* is its one allowed external exception, WP08b)"
+# openhands.* is the adapter's one allowed external exception (WP08b).
+name = "D14: openhands_adapter does not depend on agentmem"
 type = "forbidden"
 source_modules = ["openhands_adapter"]
-forbidden_modules = ["quantlab", "kbase", "kbase_mcp", "evalkit", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp", "agentmem", "agentmem_mcp", "qmharness", "qmharness_mcp"]
+forbidden_modules = ["agentmem", "openhands_bridge"]
 
 [[tool.importlinter.contracts]]
-# NOTE: "openhands" itself is deliberately NOT in forbidden_modules -- import-linter's
-# "forbidden" contract checks reachability, and openhands_bridge legitimately depends
-# on openhands_adapter, which depends on openhands (D14); that transitive path isn't
-# what this contract polices. What it actually enforces (verified by inspection, no
-# `import openhands` anywhere under packages/openhands-bridge/src) is that
-# openhands_bridge never imports openhands.* DIRECTLY -- only through openhands_adapter's
-# curated re-exports (openhands_adapter/__init__.py) -- and depends on no other domain
-# package.
-name = "D15: openhands_bridge depends on corelib, openhands_adapter and agentmem only"
+# The bridge reaches openhands.* only through openhands_adapter's re-exports
+# (openhands_adapter/__init__.py); import-linter's "forbidden" checks reachability,
+# so this is verified by inspection: no `import openhands` under openhands-bridge/src.
+name = "D15: corelib and agentmem never import the agent packages"
 type = "forbidden"
-source_modules = ["openhands_bridge"]
-forbidden_modules = ["quantlab", "kbase", "kbase_mcp", "evalkit", "cppdev", "cppdev_mcp", "codeintel", "codeintel_mcp", "agentmem_mcp", "qmharness", "qmharness_mcp"]
+source_modules = ["corelib", "agentmem"]
+forbidden_modules = ["openhands_adapter", "openhands_bridge"]
+
+# corelib and agentmem come from AgenticEnv (the RAG / MCP side), pinned to a commit.
+# Bump the rev, then `uv lock`, when the agent needs a newer version.
+[tool.uv.sources]
+corelib = { git = "https://github.com/HadrienT/AgenticEnv", subdirectory = "packages/corelib", rev = "bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" }
+agentmem = { git = "https://github.com/HadrienT/AgenticEnv", subdirectory = "packages/agentmem", rev = "bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" }
 
 [dependency-groups]
 dev = [

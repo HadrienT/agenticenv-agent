@@ -15,11 +15,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 MODELS_YAML="${REPO_ROOT}/configs/models.yaml"
 MCP_DIR="${REPO_ROOT}/configs/mcp"
+# The MCP servers themselves live in AgenticEnv (the RAG / MCP side).
+AGENTICENV_ROOT="${AGENTICENV_ROOT:-$HOME/AgenticEnv}"
 OH_DIR="${AGX_OPENHANDS_DIR:-$HOME/.openhands}"
 OH_BIN="${AGX_OPENHANDS_BIN:-openhands}"
 
 [[ -f "$MODELS_YAML" ]] || { echo "ERROR: $MODELS_YAML not found" >&2; exit 1; }
 [[ -d "$MCP_DIR" ]] || { echo "ERROR: $MCP_DIR not found" >&2; exit 1; }
+[[ -d "$AGENTICENV_ROOT/packages" ]] || { echo "ERROR: AgenticEnv checkout not found at $AGENTICENV_ROOT (set AGENTICENV_ROOT)" >&2; exit 1; }
 command -v uv >/dev/null 2>&1 || { echo "ERROR: uv not found on PATH" >&2; exit 1; }
 command -v "$OH_BIN" >/dev/null 2>&1 || { echo "ERROR: $OH_BIN not found on PATH (uv tool install openhands --python 3.12)" >&2; exit 1; }
 
@@ -85,12 +88,12 @@ PY
 while IFS= read -r name; do
   [[ -z "$name" ]] && continue
   console_script="${name}-mcp"
-  echo "registering MCP server: $name -> uv run --directory $REPO_ROOT $console_script"
+  echo "registering MCP server: $name -> uv run --directory $AGENTICENV_ROOT $console_script"
   "$OH_BIN" mcp remove "$name" >/dev/null 2>&1 || true
   # --directory (not --project): corelib.config.Settings reads a `.env` file
   # relative to the process CWD, so the MCP subprocess must actually be
-  # started *from* the repo root, not merely resolve its venv from there.
-  "$OH_BIN" mcp add "$name" --transport stdio uv -- run --directory "$REPO_ROOT" "$console_script"
+  # started *from* AgenticEnv's root, not merely resolve its venv from there.
+  "$OH_BIN" mcp add "$name" --transport stdio uv -- run --directory "$AGENTICENV_ROOT" "$console_script"
 done < /tmp/agx-openhands-mcp-servers.txt
 rm -f /tmp/agx-openhands-mcp-servers.txt
 

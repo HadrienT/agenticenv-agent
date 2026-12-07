@@ -2,7 +2,7 @@
 #
 # The bridge must run as the interactive user (uid 1000): WP08d has it write
 # files back into the user's repos with the right ownership, and it needs the
-# user's docker socket access, `gh` auth and ~/AgenticEnv checkout -- so this is
+# user's docker socket access, `gh` auth and ~/agenticenv-agent checkout -- so this is
 # a `systemctl --user` unit, never a system one.
 #
 # Install:  infra/scripts/install-desktop-stack.sh   (or `just install-stack`)
@@ -18,7 +18,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/AgenticEnv
+WorkingDirectory=%h/agenticenv-agent
 ExecStart=%h/.local/bin/uv run --frozen openhands-bridge
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=AGX_OPENHANDS_BRIDGE_HOST=127.0.0.1

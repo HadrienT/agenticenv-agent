@@ -7,8 +7,9 @@
 #      survives disconnects);
 #   2. a narrow sudoers NOPASSWD rule so the extension can start/stop the
 #      privileged units (llama-server, llama-bridge, docker) silently;
-#   3. /usr/local/sbin/agx-llm-use, the privileged model-profile switch behind
-#      `just llm-use <profile>` (issue #16).
+#
+# The host services (MCP servers, embedding models, backups, agx-llm-use) belong
+# to AgenticEnv and are installed by its `just install-services`.
 #
 # Re-runnable. The sudoers step is the only one that needs root and it asks
 # once.
@@ -31,29 +32,12 @@ if [[ "$(loginctl show-user "$USER_NAME" -p Linger --value 2>/dev/null || echo n
 fi
 echo "    systemctl --user start agenticenv-bridge   # to start it now"
 
-echo "==> C++ tools for cppdev and codeintel (user-level, no sudo)"
-for tool in clangd clang-format clang-tidy gcovr; do
-  uv tool install --quiet "$tool"
-done
-
-echo "==> MCP servers for the sandbox"
-install -m 0644 "$REPO/infra/systemd/agenticenv-mcp@.service" "$USER_UNIT_DIR/"
-systemctl --user daemon-reload
-systemctl --user enable --now agenticenv-mcp@kbase agenticenv-mcp@agentmem
-
-echo "==> local embedding and reranking models"
-install -m 0644 "$REPO/infra/systemd/agenticenv-embed@.service" "$USER_UNIT_DIR/"
-systemctl --user daemon-reload
-systemctl --user enable --now agenticenv-embed@embed agenticenv-embed@rerank
-
-echo "==> nightly database backup"
-install -m 0644 "$REPO/infra/systemd/agenticenv-backup.service" "$REPO/infra/systemd/agenticenv-backup.timer" "$USER_UNIT_DIR/"
-systemctl --user daemon-reload
-systemctl --user enable --now agenticenv-backup.timer
-
-echo "==> model-profile switch (agx-llm-use)"
-sudo install -m 0755 -o root -g root "$REPO/infra/scripts/agx-llm-use.sh" /usr/local/sbin/agx-llm-use
-echo "    installed /usr/local/sbin/agx-llm-use"
+# The host services the sandbox calls (MCP servers, embedding models, backups) and
+# /usr/local/sbin/agx-llm-use, which the sudoers rule below names, are installed by
+# AgenticEnv: `just install-services` there.
+if [[ ! -x /usr/local/sbin/agx-llm-use ]]; then
+  echo "    NOTE: /usr/local/sbin/agx-llm-use is missing; run \`just install-services\` in AgenticEnv." >&2
+fi
 
 echo "==> sudoers rule for the privileged units"
 if [[ "$USER_NAME" != "hadriensuper" ]]; then

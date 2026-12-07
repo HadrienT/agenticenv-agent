@@ -18,14 +18,8 @@ build/
 !*.env.j2
 !.env.example
 
-# Data (git-ignored except manifests, per 02-REPOSITORY-TREE.md)
-documents/raw/
-documents/parsed/
-documents/processed/
-documents/Books/
-documents/**/*.pdf
-datasets/cache/
 benchmarks/results/
+.agenticenv/
 
 # Generated / host artifacts (never versioned, per blueprint 00-PRIMER.md interdit #5/#10)
 /opt/llm/
