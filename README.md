@@ -50,6 +50,7 @@ files: see [`configs/README.md`](configs/README.md).
 | `configs/` | `openhands.yaml`, llama-bridge templates, copies of AgenticEnv configs |
 | `infra/` | Sandbox image, bridge user unit, sudoers rule, installer, render scripts |
 | `blueprint/wp/` | Design documents: WP08 (a–f), WP11, WP12, WP17 |
+| `docs/runbook.md` | Install on top of AgenticEnv, operations, incidents |
 
 ## Commands
 
