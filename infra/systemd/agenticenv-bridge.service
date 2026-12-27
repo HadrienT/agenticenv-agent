@@ -27,8 +27,9 @@ EnvironmentFile=-%h/.config/agenticenv/models.env
 Restart=on-failure
 RestartSec=3
 # The bridge reaps orphaned agent-server-* containers on shutdown paths; give it
-# a moment to stop the live sandbox cleanly before SIGKILL.
-TimeoutStopSec=30
+# a moment to stop the live sandbox cleanly, and to write the episode of the session
+# it interrupts (an LLM call, _SHUTDOWN_GRACE_S in server.py), before SIGKILL.
+TimeoutStopSec=90
 
 [Install]
 WantedBy=default.target

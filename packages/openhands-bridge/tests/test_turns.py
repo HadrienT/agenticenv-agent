@@ -132,7 +132,7 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> _Fake:
         ),
     )
     monkeypatch.setattr(srv, "build_mcp_config", lambda _selected, _config: ({}, []))
-    monkeypatch.setattr(srv.memory, "recall_context", lambda _text: None)
+    monkeypatch.setattr(srv.memory, "recall_context", lambda _text, _project: None)
     monkeypatch.setattr(srv.memory, "record_episode", lambda _draft, ended_at: None)
     monkeypatch.setattr(srv, "AgentSession", _session_type(state))
     monkeypatch.setattr(srv, "_CANCEL_GRACE_S", 0.1)
@@ -310,7 +310,7 @@ async def test_user_echo_carries_what_was_written_not_the_prompt(
     url: str, fake: _Fake, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fake.echo_user = True
-    monkeypatch.setattr(srv.memory, "recall_context", lambda _text: "<past_experience>x")
+    monkeypatch.setattr(srv.memory, "recall_context", lambda _text, _project: "<past_experience>x")
     block = {"kind": "instructions", "label": "instructions (CLAUDE.md)", "body": "LONG"}
     async with connect(url) as ws:
         await _start(ws)
