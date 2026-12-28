@@ -44,6 +44,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import os
+import signal
 import subprocess
 import threading
 import uuid
@@ -167,6 +168,9 @@ _CANCEL_GRACE_S = 30.0
 _STOP_CALL_TIMEOUT_S = 10.0
 _DISCONNECT_SYNC_TIMEOUT_S = 60.0
 _RECALL_TIMEOUT_S = 10.0
+# How long a bridge being stopped waits for the episodes still being written. Below
+# TimeoutStopSec of infra/systemd/agenticenv-bridge.service.
+_SHUTDOWN_GRACE_S = 60.0
 # How much a client can catch up on, and how long a sandbox waits for it to come back.
 _REPLAY_LIMIT = 2000
 _SANDBOX_IDLE_S = 900.0
@@ -903,10 +907,10 @@ async def _await_turn_terminal(conn: _Connection, session: AgentSession) -> str:
                 return "timeout"
 
 
-async def _with_past_experience(prompt: str, text: str) -> str:
+async def _with_past_experience(prompt: str, text: str, project: str | None) -> str:
     try:
         context = await asyncio.wait_for(
-            asyncio.to_thread(memory.recall_context, text), _RECALL_TIMEOUT_S
+            asyncio.to_thread(memory.recall_context, text, project), _RECALL_TIMEOUT_S
         )
     except TimeoutError:
         return prompt
@@ -962,6 +966,8 @@ async def _end_running_turn(conn: _Connection) -> None:
         await task
     conn.turn_task = None
     conn.turn_id = None
+    if conn.draft is not None:
+        conn.draft.last_reason = "cancelled"
     if _auto_applies(session):
         try:
             await asyncio.wait_for(_sync_to_host(conn, session), _DISCONNECT_SYNC_TIMEOUT_S)
@@ -1011,7 +1017,7 @@ async def _handle_user_message(conn: _Connection, message: UserMessage) -> None:
         draft = conn.draft
         if draft is not None:
             if not draft.messages:
-                recalled = await _with_past_experience(prompt, message.text)
+                recalled = await _with_past_experience(prompt, message.text, draft.project)
                 if recalled != prompt:
                     loaded.append("past lessons")
                 prompt = recalled
@@ -1337,6 +1343,16 @@ async def _handle_apply_changes(conn: _Connection, message: ApplyChanges) -> Non
     await _emit_files_changed(conn)
 
 
+async def _drain() -> None:
+    """The bridge is stopping: every connection is closed, their episodes may not be written."""
+    async with _session_guard:
+        await _close_sandbox()
+    if _background_tasks:
+        _, pending = await asyncio.wait(_background_tasks, timeout=_SHUTDOWN_GRACE_S)
+        if pending:
+            logger.warning("stopping with episodes unwritten", extra={"episodes": len(pending)})
+
+
 async def _run_server() -> None:
     host = os.environ.get("AGX_OPENHANDS_BRIDGE_HOST", _DEFAULT_HOST)
     port = int(os.environ.get("AGX_OPENHANDS_BRIDGE_PORT", _DEFAULT_PORT))
@@ -1346,18 +1362,25 @@ async def _run_server() -> None:
     if reaped:
         logger.info("reaped orphan sandbox containers at startup", extra={"containers": reaped})
     logger.info("openhands-bridge listening", extra={"host": host, "port": port})
+    # `systemctl stop` sends SIGTERM, which would otherwise end the process on the spot.
+    # Ctrl-C already unwinds through `asyncio.run`.
+    stop = asyncio.Event()
+    asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, stop.set)
     # Short keepalive: when the VS Code extension host restarts, its socket may
     # linger half-open -- a tight ping keeps a stale connection (and, with it,
     # ownership of the active session) from blocking a fresh one for long.
-    async with serve(
-        _handle_connection,
-        host,
-        port,
-        ping_interval=10,
-        ping_timeout=8,
-        **serve_options(ensure_token()),
-    ):
-        await asyncio.Future()  # run forever
+    try:
+        async with serve(
+            _handle_connection,
+            host,
+            port,
+            ping_interval=10,
+            ping_timeout=8,
+            **serve_options(ensure_token()),
+        ):
+            await stop.wait()
+    finally:
+        await _drain()
 
 
 def main() -> None:

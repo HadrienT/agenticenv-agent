@@ -100,7 +100,7 @@ def fake(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _Fake:
     monkeypatch.setattr(srv, "build_mcp_config", lambda _selected, _config: ({}, []))
     monkeypatch.setattr(srv, "validate_project_path", str)
     monkeypatch.setattr(srv, "_snapshot_host_tree", lambda _root: {})
-    monkeypatch.setattr(srv.memory, "recall_context", lambda _text: None)
+    monkeypatch.setattr(srv.memory, "recall_context", lambda _text, _project: None)
     monkeypatch.setattr(srv.memory, "record_episode", lambda _draft, ended_at: None)
     monkeypatch.setattr(srv, "AgentSession", _session_type(state))
     monkeypatch.setattr(srv, "_CANCEL_GRACE_S", 0.1)

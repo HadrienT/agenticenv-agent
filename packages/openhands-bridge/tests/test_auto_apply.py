@@ -151,7 +151,7 @@ async def _serve(
         ),
     )
     monkeypatch.setattr(srv, "build_mcp_config", lambda _selected, _config: ({}, []))
-    monkeypatch.setattr(srv.memory, "recall_context", lambda _text: None)
+    monkeypatch.setattr(srv.memory, "recall_context", lambda _text, _project: None)
     monkeypatch.setattr(srv.memory, "record_episode", lambda _draft, ended_at: None)
     monkeypatch.setattr(srv, "AgentSession", _fake_session_type(harness, read_only=read_only))
     async with serve(srv._handle_connection, "127.0.0.1", 0) as server:
