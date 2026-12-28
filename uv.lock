@@ -63,7 +63,7 @@ dev = [
 [[package]]
 name = "agentmem"
 version = "0.1.0"
-source = { git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fagentmem&rev=bd8a43938896fa3d1a4d0ba0fe94a83704768fb7#bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" }
+source = { git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fagentmem&rev=34a4d61a42161d021963841ea8d7c52b8b74debc#34a4d61a42161d021963841ea8d7c52b8b74debc" }
 dependencies = [
     { name = "corelib" },
     { name = "pydantic" },
@@ -895,7 +895,7 @@ wheels = [
 [[package]]
 name = "corelib"
 version = "0.1.0"
-source = { git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fcorelib&rev=bd8a43938896fa3d1a4d0ba0fe94a83704768fb7#bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" }
+source = { git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fcorelib&rev=34a4d61a42161d021963841ea8d7c52b8b74debc#34a4d61a42161d021963841ea8d7c52b8b74debc" }
 dependencies = [
     { name = "mcp" },
     { name = "psycopg", extra = ["binary"] },
@@ -2937,7 +2937,7 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "corelib", git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fcorelib&rev=bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" },
+    { name = "corelib", git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fcorelib&rev=34a4d61a42161d021963841ea8d7c52b8b74debc" },
     { name = "openhands-sdk", specifier = "==1.21.0" },
     { name = "openhands-tools", specifier = "==1.21.0" },
     { name = "openhands-workspace", specifier = "==1.11.1" },
@@ -2992,8 +2992,8 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agentmem", git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fagentmem&rev=bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" },
-    { name = "corelib", git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fcorelib&rev=bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" },
+    { name = "agentmem", git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fagentmem&rev=34a4d61a42161d021963841ea8d7c52b8b74debc" },
+    { name = "corelib", git = "https://github.com/HadrienT/AgenticEnv?subdirectory=packages%2Fcorelib&rev=34a4d61a42161d021963841ea8d7c52b8b74debc" },
     { name = "openhands-adapter", editable = "packages/openhands_adapter" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },

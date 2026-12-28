@@ -57,8 +57,8 @@ forbidden_modules = ["openhands_adapter", "openhands_bridge"]
 # corelib and agentmem come from AgenticEnv (the RAG / MCP side), pinned to a commit.
 # Bump the rev, then `uv lock`, when the agent needs a newer version.
 [tool.uv.sources]
-corelib = { git = "https://github.com/HadrienT/AgenticEnv", subdirectory = "packages/corelib", rev = "bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" }
-agentmem = { git = "https://github.com/HadrienT/AgenticEnv", subdirectory = "packages/agentmem", rev = "bd8a43938896fa3d1a4d0ba0fe94a83704768fb7" }
+corelib = { git = "https://github.com/HadrienT/AgenticEnv", subdirectory = "packages/corelib", rev = "34a4d61a42161d021963841ea8d7c52b8b74debc" }
+agentmem = { git = "https://github.com/HadrienT/AgenticEnv", subdirectory = "packages/agentmem", rev = "34a4d61a42161d021963841ea8d7c52b8b74debc" }
 
 [dependency-groups]
 dev = [
